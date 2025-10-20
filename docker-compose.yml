@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: telcox_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: telcox_password
+      MYSQL_DATABASE: telcox_db
+      MYSQL_USER: telcox_user
+      MYSQL_PASSWORD: telcox_password
+    ports:
+      - '3306:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - telcox_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: telcox_backend
+    restart: always
+    environment:
+      DB_HOST: mysql
+      DB_USER: telcox_user
+      DB_PASSWORD: telcox_password
+      DB_NAME: telcox_db
+    ports:
+      - '5000:5000'
+    depends_on:
+      - mysql
+    networks:
+      - telcox_network
+
+  frontend:
+    build:
+      context: ./frontend/telcox-frontend
+      dockerfile: Dockerfile
+    container_name: telcox_frontend
+    restart: always
+    ports:
+      - '4200:80'
+    depends_on:
+      - backend
+    networks:
+      - telcox_network
+
+volumes:
+  mysql_data:
+
+networks:
+  telcox_network:
+    driver: bridge

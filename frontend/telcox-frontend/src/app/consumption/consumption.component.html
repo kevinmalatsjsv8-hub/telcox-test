@@ -1,0 +1,111 @@
+<div class="card">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">Customer Consumption Dashboard</h5>
+  </div>
+  <div class="card-body">
+    <!-- Customer Selection -->
+    <div class="mb-3">
+      <label for="customerId" class="form-label">Customer ID:</label>
+      <div class="input-group">
+        <input
+          type="number"
+          id="customerId"
+          class="form-control"
+          [value]="customerId"
+          (input)="onCustomerIdChange($event)"
+          min="1"
+          max="4"
+        >
+        <button class="btn btn-outline-primary" (click)="loadCustomerData()" [disabled]="loading">
+          Load Data
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="loading" class="text-center my-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2">Loading customer data...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="error" class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {{ error }}
+    </div>
+
+    <!-- Customer Data Display -->
+    <div *ngIf="customerData && !loading" class="row">
+      <!-- Customer Info -->
+      <div class="col-md-12 mb-4">
+        <div class="card bg-light">
+          <div class="card-body">
+            <h6 class="card-title">Customer Information</h6>
+            <p class="mb-1"><strong>Name:</strong> {{ customerData.name }}</p>
+            <p class="mb-0"><strong>Account Balance:</strong> ${{ customerData.balance.toFixed(2) }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Consumption -->
+      <div class="col-md-6 mb-3">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <div class="display-4 text-primary mb-2">
+              <i class="bi bi-wifi"></i>
+            </div>
+            <h5 class="card-title">Data Consumption</h5>
+            <div class="progress mb-3" style="height: 20px;">
+              <div
+                class="progress-bar bg-primary"
+                role="progressbar"
+                [style.width.%]="(customerData.data_consumption / 100) * 100"
+                [attr.aria-valuenow]="customerData.data_consumption"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                {{ customerData.data_consumption }} GB
+              </div>
+            </div>
+            <p class="text-muted">Used: {{ customerData.data_consumption }} GB</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minutes Consumption -->
+      <div class="col-md-6 mb-3">
+        <div class="card h-100">
+          <div class="card-body text-center">
+            <div class="display-4 text-success mb-2">
+              <i class="bi bi-telephone"></i>
+            </div>
+            <h5 class="card-title">Minutes Consumption</h5>
+            <div class="progress mb-3" style="height: 20px;">
+              <div
+                class="progress-bar bg-success"
+                role="progressbar"
+                [style.width.%]="(customerData.minutes_consumption / 500) * 100"
+                [attr.aria-valuenow]="customerData.minutes_consumption"
+                aria-valuemin="0"
+                aria-valuemax="500"
+              >
+                {{ customerData.minutes_consumption }} min
+              </div>
+            </div>
+            <p class="text-muted">Used: {{ customerData.minutes_consumption }} minutes</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Refresh Button -->
+    <div class="text-center mt-4" *ngIf="customerData">
+      <button class="btn btn-secondary" (click)="refreshData()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise me-2"></i>
+        Refresh Data
+      </button>
+    </div>
+  </div>
+</div>
